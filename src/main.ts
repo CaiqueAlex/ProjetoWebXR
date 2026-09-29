@@ -21,7 +21,6 @@ executarSondaCapacidades().then((relatorio) => {
   exibirRelatorioNaTela(relatorio);
 });
 
-// PASSO 9: HUD DE CUSTO
 const hudCusto = document.createElement('div');
 hudCusto.style.position = 'fixed';
 hudCusto.style.top = '10px';
@@ -36,7 +35,6 @@ hudCusto.style.zIndex = '9999';
 hudCusto.style.pointerEvents = 'none';
 document.body.appendChild(hudCusto);
 
-// BOTAO DE ATALHO VISIVEL NA TELA PARA TESTE FACIL DO PASSO 8
 const btnTrocarPai = document.createElement('button');
 btnTrocarPai.innerText = 'Trocar Pai do Disjuntor (Passo 8)';
 btnTrocarPai.style.position = 'fixed';
@@ -75,7 +73,6 @@ renderer.setAnimationLoop(() => {
   `;
 });
 
-// LOGICA DE REPARENTAMENTO E CONSOLE DO PASSO 8
 const dispararTrocaDePai = () => {
   const { posAntes, posDepois } = xrScene.trocarPaiDoDisjuntor();
   const diff = posAntes.distanceTo(posDepois);
@@ -88,10 +85,8 @@ const dispararTrocaDePai = () => {
   console.log("%c==================================================", "color: #ffcc00");
 };
 
-// Evento no botão na tela
 btnTrocarPai.addEventListener('click', dispararTrocaDePai);
 
-// Evento na tecla Espaço
 window.addEventListener('keydown', (e) => {
   if (e.code === 'Space') {
     e.preventDefault();
@@ -99,7 +94,4 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
-// AVISO INICIAL NO CONSOLE AO CARREGAR
 console.log("%c[PROJETO XR] Aplicação carregada! Clique no botão ou aperte ESPAÇO para testar o Passo 8.", "color: #00ffcc; font-weight: bold;");
-
-// .
