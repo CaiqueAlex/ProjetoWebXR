@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { XRControllerModelFactory } from 'three/addons/webxr/XRControllerModelFactory.js';
-import { XRScene } from './scene';
 import { reparentar } from './reparentar';
 
 export function setupControllers(renderer: THREE.WebGLRenderer, scene: THREE.Scene, interactive: THREE.Object3D[], bandeja: THREE.Object3D, podePegar: () => boolean) {

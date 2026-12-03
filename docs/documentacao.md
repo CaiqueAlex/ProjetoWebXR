@@ -90,10 +90,10 @@ ProjetoWebXR-main/
 ├─ vite.config.ts           servidor HTTPS na porta 5173, aberto à rede
 ├─ README.md                arquivo de apresentação: o que é, como rodar, limitações
 ├─ docs/
-│  ├─ especificacao.md      as 14 seções + registro de decisões (D1–D14)
+│  ├─ especificacao.md      as 14 seções + histórico das decisões alteradas
 │  ├─ documentacao.md       ESTE documento
-│  ├─ aparelhos.md          tabela de aparelhos testados (a preencher)
-│  └─ medicoes.md           medições do custo do quadro (a preencher)
+│  ├─ aparelhos.md          aparelhos e regimes que abriram
+│  └─ medicoes.md           leitura real do custo em tela
 └─ src/
    ├─ main.ts               ponto de entrada: monta tudo e roda o laço
    ├─ scene.ts              a cena como árvore + encaixe + queda (classe XRScene)
@@ -179,7 +179,7 @@ Arquivo: `src/scene.ts` (classe `XRScene`).
 ```
 scene
 └─ raiz                          ← move-se inteira quando o AR ancora a cena na mesa
-   ├─ bancada                    (topo a 0,90 m; hospeda tudo)
+   ├─ bancada                    (topo a 0,90 m; apoio fixo, oculto em AR)
    ├─ painel                     (0,60 × 0,40 × 0,05; vertical sobre a bancada)
    │   ├─ trilho                 (preso ao painel; 12 furos de fixação como filhos)
    │   │   ├─ 2 bornes           (cada um com terminais e fios como filhos)
@@ -213,14 +213,14 @@ Constante `M` em `scene.ts`; os valores do disjuntor e do painel vêm da especif
 
 | Objeto | Qtd. | L × A × P (m) | Origem da medida | Observação |
 | :--- | :---: | :--- | :--- | :--- |
-| Bancada | 1 | 1,20 × 0,90 × 0,60 | Especificação (altura corrigida, D2) | Topo a 0,90 m |
+| Bancada | 1 | 1,20 × 0,90 × 0,60 | Especificação | Topo a 0,90 m |
 | Painel | 1 | 0,60 × 0,40 × 0,05 | Especificação | Centro a 1,10 m do piso |
 | Trilho | 1 | 0,50 × 0,035 × 0,01 | Especificação | Fixo no painel |
 | Disjuntor | 4 | 0,018 × 0,085 × 0,065 | Especificação | Cores: azul, cinza, cinza, azul |
-| Borne | 2 | 0,012 × 0,060 × 0,045 | **Assumida** (D8) | Verde, como na foto |
-| Barramento | 1 | 0,090 × 0,012 × 0,012 | **Assumida** (D8) | Na bandeja |
+| Borne | 2 | 0,012 × 0,060 × 0,045 | **Assumida** | Verde, como na referência |
+| Barramento | 1 | 0,090 × 0,012 × 0,012 | **Assumida** | Na bandeja |
 | LED | 1 | esfera, raio 0,008 | Especificação (indicador) | Cinza escuro → verde ao energizar |
-| Bandeja (chapa) | 1 | 0,40 × 0,02 × 0,20 | Escolha do grupo (D9) | Sobre a bancada |
+| Bandeja (chapa) | 1 | 0,40 × 0,02 × 0,20 | Escolha do grupo | Sobre a bancada |
 
 A escala em metros importa **agora**: corrigi-la depois significaria refazer cada medida da cena.
 
@@ -294,6 +294,11 @@ Cada caso monta objetos descartáveis (não tocam a cena) e confere posição e 
 Tolerância de conferência: **0,1 mm** e **0,01°**. Resultado medido: erro da ordem de **1e-16 m** em todos os casos.
 Para rodar no ambiente: tecla **T** (mostra na tela e no console).
 
+**Execução observada no navegador (02/12/2026):** no PC Windows, Microsoft Edge, WebGL2, DPR 1, o disjuntor
+móvel mudou para a bandeja. A posição de mundo foi `(-0,0880; 1,0000; -0,5325) m` antes e depois; o erro mostrado
+foi `1,39e-17 m` e `0,00e+0°`. Os seis casos da tabela passaram; o maior erro mostrado foi `2,4e-6°` na cadeia de
+três níveis. Os registros de aparelho e custo estão em `docs/aparelhos.md` e `docs/medicoes.md`.
+
 ### 7.5 Por que não recalcular a cada quadro
 
 Alternativa descartada: a cada quadro, calcular a posição do objeto a partir do pai. Custa por quadro, exige que
@@ -332,8 +337,8 @@ Um plano 0,40 × 0,20 m com textura de canvas, filho da `raiz`, acima do painel.
 - **CPU média** e **CPU pico** (últimos 120 quadros), em ms;
 - **Teto** do regime atual;
 - **Taxa** em quadros/s (a partir do intervalo real entre quadros);
-- **DENTRO DO TETO** ou **ESTOURADO**;
-- a **máquina** (GPU, núcleos, plataforma) — para registrar onde foi medido.
+- **CPU DENTRO DO TETO** ou **CPU ACIMA DO TETO**;
+- a **máquina** (versão WebGL, plataforma e escala de pixels) — para registrar onde foi medido.
 
 O canvas é redesenhado 4 vezes por segundo (não a cada quadro), para o próprio indicador não pesar.
 
@@ -345,8 +350,9 @@ O canvas é redesenhado 4 vezes por segundo (não a cada quadro), para o própri
 | AR | 30 quadros/s | 33,33 ms |
 | VR | 72 quadros/s | 13,89 ms |
 
-Fórmula: `1000 ms ÷ taxa-alvo`. O regime é detectado por `session.environmentBlendMode`
-(`opaque` = VR; `alpha-blend`/`additive` = AR; sem sessão = tela).
+Fórmula: `1000 ms ÷ taxa-alvo`. Com sessão ativa, o indicador usa o modo solicitado pelo botão (`immersive-vr`
+ou `immersive-ar`). O modo não é deduzido só de `environmentBlendMode`, pois esse valor descreve a composição
+da imagem e não identifica sozinho a sessão solicitada.
 
 ### 8.4 O que a medida é — e o que não é
 
@@ -357,8 +363,8 @@ Fórmula: `1000 ms ÷ taxa-alvo`. O regime é detectado por `session.environment
 
 ### 8.5 Como medir e registrar
 
-Abra o endereço, espere ~10 s e anote em `docs/medicoes.md` a linha `Máquina:` do console junto dos números.
-O número do slide 7 tem que sair dali.
+Abra o endereço, espere ~10 s e anote em `docs/medicoes.md` a identificação da máquina e os números do painel de
+custo dentro da cena. O valor do slide 7 tem que sair dali.
 
 ---
 
@@ -375,8 +381,8 @@ coisa errada, em silêncio. Por isso a sonda **pergunta de verdade** ao aparelho
 
 | Fase | Quando | O que pergunta | Como |
 | :--- | :--- | :--- | :--- |
-| **1** | Ao abrir a página (sem gesto do usuário) | A API WebXR existe? Quais modos de sessão o aparelho suporta? | `navigator.xr` e `isSessionSupported()` para `inline`, `immersive-vr`, `immersive-ar` |
-| **2** | Ao entrar em VR/AR (o clique é o gesto exigido) | Que recursos foram **concedidos**, que fontes de entrada existem, quantos graus de liberdade | `session.enabledFeatures`, `session.inputSources`, `viewerPose.emulatedPosition` |
+| **1** | Ao abrir a página (sem gesto do usuário) | HTTPS, API WebXR, modos `inline`, VR e AR, e resposta disponível para recursos opcionais | `isSecureContext`, `navigator.xr`, `isSessionSupported()` e, quando o navegador aceita, `navigator.permissions.query()` |
+| **2** | Durante uma sessão VR/AR (o clique é o gesto exigido) | Recursos ativos, fontes de entrada declaradas, pegada e estado de posição do visor | `session.enabledFeatures`, `session.inputSources` e `viewerPose.emulatedPosition` |
 
 O WebXR só revela a fase 2 com sessão aberta; por isso a sonda é em duas partes.
 
@@ -384,17 +390,20 @@ O WebXR só revela a fase 2 com sessão aberta; por isso a sonda é em duas part
 
 | Estado | Significa | O ambiente responde |
 | :--- | :--- | :--- |
-| `suportado` | O aparelho declarou e concedeu | Oferece o botão / usa o recurso |
-| `nao-suportado` | A API existe e respondeu que não | Cai para o regime de tela |
-| `ausente` | A API (ou o recurso) nem existe | Explica: navegador sem WebXR ou página sem HTTPS |
-| `negado` | Foi pedido e recusado (permissão, contexto inseguro, recurso opcional não concedido) | Oferece tentar de novo ou usar tela |
+| `suportado` | O modo foi declarado, ou o recurso consta como concedido | Oferece o modo ou usa o recurso |
+| `nao-suportado` | A consulta do modo respondeu que não | Não oferece esse botão e mantém a tela disponível |
+| `ausente` | A API não existe, o contexto não é seguro, ou o modo não pode oferecer os recursos da sessão | Explica o que falta; mantém a tela disponível |
+| `negado` | A permissão foi recusada ou a abertura foi bloqueada por permissão | Mostra a recusa e mantém a tela disponível |
+| `pendente` | A consulta de permissão ainda depende de resposta | Aguarda a resposta; não presume concessão |
+| `nao-concedido` | O recurso não aparece em `enabledFeatures` na sessão ativa; a causa não é afirmada | Não usa esse recurso |
 | `erro` | A consulta falhou por outro motivo | Mostra a mensagem |
 | `nao-consultado` | Ainda não houve sessão para perguntar | Mostra "entre em VR/AR" |
 
 ### 9.4 Graus de liberdade
 
-Com a sessão aberta, pega-se a pose do visor; `emulatedPosition === true` significa que a posição é inventada (3DoF);
-`false` significa rastreamento real de posição (6DoF).
+Com a sessão aberta, a sonda lê `emulatedPosition`. O valor `true` marca posição emulada; `false` marca posição
+não emulada. O relatório resume isso como 3DoF ou 6DoF, respectivamente, e deixa o resultado indeterminado quando
+a pose ainda não existe. É um resumo do estado da pose observado pela API, não uma identificação do modelo do aparelho.
 
 ### 9.5 A resposta é usada, não só exibida
 
@@ -545,8 +554,8 @@ pai oculta todos os filhos (decisão D10).
 
 ## 13. Decisões e alternativas descartadas
 
-Resumo para os slides ("como" + "por que assim e não de outro jeito"). O registro completo, com a numeração D1–D14,
-está no fim da especificação.
+Resumo para os slides ("como" + "por que assim e não de outro jeito"). O histórico das decisões alteradas está na
+Seção 14 da especificação.
 
 | Decisão | Alternativa descartada | Razão do descarte |
 | :--- | :--- | :--- |
@@ -554,7 +563,7 @@ está no fim da especificação.
 | Trocar de pai com `attach` (uma vez, no evento) | Recalcular a posição a cada quadro | Custo por quadro; sai de sincronia no primeiro pai girado |
 | Laço por tempo transcorrido (delta em s) | Contar quadros | Em 144 Hz a cena andaria 4,8× mais rápido que em 30 Hz |
 | Indicador de custo dentro da cena (canvas) | `<div>` no DOM | O DOM não aparece no visor |
-| Custo = CPU + intervalo entre quadros | Medir GPU com `EXT_disjoint_timer_query` | Indisponível em vários navegadores móveis |
+| Medir CPU e taxa de quadros separadamente | Medir GPU com `EXT_disjoint_timer_query` | A consulta de GPU não está disponível em vários navegadores móveis |
 | Teto por regime (16,67 / 33,33 / 13,89 ms) | Um teto único de 16,67 ms | VR exige 72 quadros/s; AR em celular mira 30 |
 | Sonda em duas fases | Lista fixa de recursos "prováveis" | Assumia o que o aparelho nunca declarou |
 | Distinguir ausente / negado / não suportado | Um único `false` | São situações diferentes e pedem respostas diferentes |
@@ -562,7 +571,7 @@ está no fim da especificação.
 | Mão como nó da árvore; pegar = reparentar | Copiar a posição da mão para a peça a cada quadro | Reaproveita o passo 8; nunca sai de sincronia |
 | Gravidade simples só nas soltas | Biblioteca de física completa | Pesa no orçamento e esconde a estrutura |
 | Bancada e painel irmãos sob `raiz` | Painel filho da bancada | Ocultar a bancada no AR ocultaria o painel |
-| Cena abre com peças já encaixadas (D12) | Peças espalhadas na bancada | O módulo cobra parentescos por razão de projeto; o estado da Seção 6 volta no Bloco 2 |
+| Cena abre com peças já encaixadas | Peças espalhadas na bancada | O módulo cobra parentescos por razão de projeto; o estado da Seção 6 volta no Bloco 2 |
 
 ---
 
@@ -601,7 +610,23 @@ Rodar a partir do estado etiquetado, **numa máquina que não é a de quem escre
 
 Se algo não abrir: **dizer o que falta e levar ao slide 7.** Isso também é informação.
 
-### 15.2 Perguntas que o sorteio pode fazer — e boas respostas
+### 15.2 De onde vem cada slide
+
+| Slide | Conteúdo | Código ou registro conferível |
+| :-: | :--- | :--- |
+| 1 | Cena, grupo e endereço do repositório | `README.md`, `docs/especificacao.md` §1 |
+| 2 | Tarefa, inventário, escala e custo da escolha | `docs/especificacao.md` §§1–4 |
+| 3 | Comportamento dos três regimes | `docs/especificacao.md` §9 |
+| 4 | Consulta e relatório de capacidades | `src/sonda.ts`, `docs/aparelhos.md` |
+| 5 | Árvore e parentesco do painel com o trilho | `src/scene.ts`, `docs/documentacao.md` §6 |
+| 6 | Troca de pai e posições antes/depois | `src/reparentar.ts`, registro de execução em `docs/documentacao.md` §7 |
+| 7 | Laço, teto e medição do modo tela | `src/main.ts`, `src/custo.ts`, máquina e leitura em `docs/medicoes.md` |
+
+O slide 7 usa uma leitura real desta máquina: PC Windows, Edge, WebGL2, DPR 1. Média de CPU 2,20 ms, pico
+3,90 ms e 40 FPS observados; a CPU ficou sob o teto, mas a taxa não atingiu o alvo de 60 FPS. VR e AR não abriram
+neste computador.
+
+### 15.3 Perguntas que o sorteio pode fazer — e boas respostas
 
 **"Por que esses dois têm parentesco?"** Porque a peça encaixada só se move junto com o trilho e ao longo dele.
 Esse parentesco reduz o deslizar a um único número no espaço do trilho. Se fosse absoluto, cada movimento do painel
@@ -657,17 +682,18 @@ compilam, mas só o regime de tela foi visto rodando.
 - perda de rastreamento em AR (Seção 11 da especificação);
 - escala ajustável do AR (decisão em aberto D3).
 
-**Revisão visual (cenografia, mão nova, fila colada, ajuda de profundidade, gravidade só na raiz):** escrita e conferida
-apenas quanto à sintaxe. **Não verificada em navegador** nesta revisão; rodar `npm run typecheck` e abrir o ambiente
-antes de citar como funcionando.
+**Revisão visual no navegador:** a página abriu no modo de tela no Edge deste PC Windows. O relatório mostrou
+`inline` suportado, VR e AR não suportados, e o indicador de custo apareceu dentro da cena. O botão do passo 8
+registrou a mesma posição de mundo antes e depois; os seis casos de fronteira exibiram `OK`. Isso confirma apenas
+esta execução local. A abertura em outra máquina e os regimes VR/AR continuam pendentes.
 
 **Limites técnicos conhecidos:**
 
 - o custo medido é de CPU, não de GPU;
 - pai com escala não uniforme + rotação não foi testado no `reparentar`;
-- as medidas do borne e do barramento são assumidas (D8);
-- os endereços de ativos da Seção 12 da especificação não foram verificados (D5);
-- o painel de relatório da sonda e as mensagens da mão usam DOM: aparecem no regime de tela, mas **não** dentro do visor nem no AR (o DOM fica fora do overlay da sessão). Só o indicador de custo está dentro da cena.
+- as medidas do borne e do barramento são assumidas;
+- o projeto não usa ativos externos no Módulo 03;
+- o painel de relatório da sonda e as mensagens da mão usam DOM. Em VR não há sobreposição DOM; em AR a exibição depende de `dom-overlay`, que é opcional. O indicador de custo é geometria da cena e permanece dentro da cena.
 
 ---
 
@@ -696,18 +722,12 @@ antes de citar como funcionando.
 
 ---
 
-## 18. O que só o grupo pode fazer
+## 18. O que falta conferir em equipe
 
-Nada disto pode ser feito por quem escreveu o código; é exigido pela entrega:
-
-1. **Criar a etiqueta `modulo-03`** no repositório e colocar o endereço no slide 1.
-2. **Preencher `docs/aparelhos.md`** só com o que for visto rodando, e anotar o relatório da sonda de cada aparelho.
-3. **Medir e preencher `docs/medicoes.md`**; o número do slide 7 tem que sair dali, com a máquina.
-4. **Testar a sonda em duas classes de aparelho** com o mesmo endereço (passo 6).
-5. **Fazer alguém de fora abrir o ambiente** a partir da etiqueta, em outra máquina, seguindo só o README.
-6. **Produzir o deck** `grupoNN_modulo03.pptx`: 7 slides, na ordem, cada um com o *como* (trecho real do
-   repositório, com o caminho) e o *porquê* (com a alternativa descartada). Slide que finge pronta uma peça que o
-   repositório desmente cai para o nível mais baixo.
-7. **Verificar os endereços de ativos** da Seção 12 da especificação antes de citá-los.
-8. **Ensaiar em voz alta:** cada integrante explica pelo menos um slide que não fez. O `reparentar`, o laço por
-   tempo e a sonda são os candidatos mais prováveis a cair no sorteio.
+1. Abrir a etiqueta `modulo-03` em outra máquina e seguir o README até a cena aparecer. A máquina externa ainda não
+   foi testada nesta revisão.
+2. Abrir o mesmo endereço em uma segunda classe de aparelho e registrar o relatório real em `docs/aparelhos.md`.
+3. Testar VR e AR em um visor e em um celular compatíveis. Neste PC, as consultas responderam `nao-suportado`.
+4. Conferir em conjunto o histórico da Seção 14 da especificação e as limitações descritas nos slides.
+5. Ensaiar a demonstração em modo de tela. Cada integrante deve conseguir explicar a árvore, a sonda, o
+   reparentamento medido e a diferença entre custo de CPU e taxa de quadros.

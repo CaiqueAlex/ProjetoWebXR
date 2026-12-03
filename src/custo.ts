@@ -3,10 +3,13 @@ import * as THREE from 'three';
 export const TETOS_MS = { tela: 16.67, ar: 33.33, vr: 13.89 } as const;
 export type Regime = keyof typeof TETOS_MS;
 
-export function regimeAtual(renderer: THREE.WebGLRenderer): Regime {
+export function regimeAtual(
+  renderer: THREE.WebGLRenderer,
+  modo: 'immersive-vr' | 'immersive-ar' | null,
+): Regime {
   const session = renderer.xr.getSession();
   if (!session) return 'tela';
-  return session.environmentBlendMode === 'opaque' ? 'vr' : 'ar';
+  return modo === 'immersive-ar' ? 'ar' : 'vr';
 }
 
 export class IndicadorCusto {
@@ -19,7 +22,7 @@ export class IndicadorCusto {
   private readonly ctx = this.canvas.getContext('2d')!;
   private readonly texture: THREE.CanvasTexture;
 
-  constructor(private renderer: THREE.WebGLRenderer) {
+  constructor(renderer: THREE.WebGLRenderer) {
     this.canvas.width = 800; this.canvas.height = 400;
     this.texture = new THREE.CanvasTexture(this.canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
@@ -55,7 +58,7 @@ export class IndicadorCusto {
     this.ctx.fillText(`CPU pico : ${pico.toFixed(2)} ms`, 24, 128);
     this.ctx.fillText(`Taxa     : ${taxa.toFixed(1)} FPS`, 24, 164);
     this.ctx.fillText(`Teto     : ${teto.toFixed(2)} ms`, 24, 200);
-    this.ctx.fillText(dentro ? 'DENTRO DO TETO' : 'ESTOURADO', 24, 240);
+    this.ctx.fillText(dentro ? 'CPU DENTRO DO TETO' : 'CPU ACIMA DO TETO', 24, 240);
     this.ctx.font = '20px monospace'; this.ctx.fillText(this.maquina, 24, 278);
     this.texture.needsUpdate = true;
   }

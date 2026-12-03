@@ -7,34 +7,39 @@
 * **Integrantes:** Emerson Caique, Hugo Pacheco, Caua dos Santos, José Victor
 * **Cena escolhida:** Quadro elétrico em trilho.
 * **Resumo em uma frase:** Um painel elétrico onde a pessoa ajusta e encaixa componentes sobre um trilho metálico para completar a montagem e energizar o circuito.
-* **Justificativa da escolha:** A cena foi escolhida porque simplifica a física do encaixe ao restringir a manipulação da peça encaixada a 1 grau de liberdade (deslizar apenas no eixo do trilho), permitindo focar a complexidade técnica no problema de diferenciar apanhar do nada versus desprender do trilho.
-* **Armadilha da cena e mitigação:** A armadilha é a geometria simples das caixas retangulares dos componentes levar o grupo a gerar tudo via código sem importar modelos. Mitigação: os bornes e o barramento serão obrigatoriamente importados de arquivos de troca externos (formato `.gltf`/`.glb`) com escala ajustada no projeto.
+* **Justificativa da escolha:** O trilho reduz o movimento de cada peça encaixada a um eixo, o que limita o custo da manipulação. A parte mais trabalhosa passa a ser manter a peça presa ao trilho, permitir o deslizamento e preservar sua pose ao trocar de pai.
+* **Armadilha da cena e mitigação:** Caixas simples podem não deixar claro por que um objeto pertence ao painel, ao trilho ou à bandeja. No Módulo 03, a equipe usa formas primitivas em escala real e parentescos com razão física; ativos externos ficam para um módulo posterior e só entram com fonte e licença conferidas.
 
 ### Seção 2. O que a pessoa faz ali
-A pessoa aproxima-se de uma bancada com um painel vertical contendo um trilho metálico DIN fixo. Ao lado, encontram-se disjuntores, bornes e um barramento. A pessoa apanha um disjuntor com a mão ou controle, orienta sua trava para baixo, aproxima-o do trilho e o solta; o disjuntor se fixa e passa a deslizar exclusivamente ao longo do trilho. Em seguida, alinha os disjuntores e posiciona o barramento sobre eles. Quando todos os componentes estão encaixados e o barramento é conectado, um indicador luminoso acende, validando a montagem.
+A pessoa organiza disjuntores e bornes no trilho DIN, desliza as peças presas ao longo dele e coloca o barramento sobre os terminais. A tarefa estará concluída quando as peças estiverem alinhadas, o barramento cobrir os terminais previstos e o LED indicar o resultado. No Módulo 03, o ambiente demonstra a hierarquia, a movimentação e o reparenting; a validação completa da montagem ainda não está implementada.
 
-* **O que faz com as mãos:** Apanha peças soltas, orienta a garra/trava de encaixe para baixo, aproxima do trilho para encaixar e desliza os componentes já presos lateralmente ao longo do eixo.
-* **O que muda com o visor:** Em 3D imersivo, o usuário consegue inclinar a cabeça para inspecionar a parte inferior da trava do disjuntor e julgar visualmente o alinhamento angular relativo ao trilho antes de soltar a peça.
-* **O que a câmera prova na mesa de verdade (AR):** O trilho se fixa à superfície da mesa real; o movimento da câmera em volta permite inspecionar se a peça virtual está fisicamente nivelada e assentada sobre a borda do trilho real sem atravessar a mesa.
+* **O que faz com as mãos:** A pessoa segura, orienta e desliza componentes. Na demonstração de tela, o mouse representa esse movimento.
+* **O que muda com o visor:** A pessoa pode olhar para o painel de outros ângulos e apontar com controles rastreados. A inspeção angular é uma hipótese da experiência; precisa ser confirmada no visor.
+* **O que a câmera prova na mesa de verdade (AR):** O hit-test encontra uma superfície e ancora o painel nela. Ao mover o aparelho, a equipe confere se a cena permanece registrada à mesa; este estágio não mede nivelamento nem colisão física.
+* **Que número pode variar:** O painel mostra o custo médio/pico de CPU por quadro e a taxa observada, comparados ao teto declarado para o regime. Se o laço contasse quadros em vez de segundos, a mesma ação avançaria mais em 144 Hz do que em 30 Hz.
 
 ### Seção 3. Inventário de objetos
 
 | Objeto | Quantos | Origem | Move? | Observação |
 | :--- | :--- | :--- | :--- | :--- |
-| **Placa com Trilho DIN** | 1 | Construída por código | Não | Estrutura de suporte fixa da cena. |
-| **Disjuntor Monofásico** | 4 | Modelo importado (`.gltf`) | Sim | Peça apanhável; possuem cores/rótulos de corrente diferentes. |
-| **Borne de Conexão** | 2 | Modelo importado (`.gltf`) | Sim | Importado de arquivo externo para cobrir a cota de ativos. |
-| **Barramento Elétrico** | 1 | Modelo importado (`.gltf`) | Sim | Só encaixa após o alinhamento prévio dos disjuntores. |
-| **Indicador Luminoso (LED)** | 1 | Construído por código | Não | Elemento fixo na placa que muda de cor ao energizar. |
-| **Bancada de Apoio** | 1 | Construída por código | Não | Cenário estático de fundo. |
+| **Painel** | 1 | Forma primitiva criada por código | Não | Placa de suporte vertical. |
+| **Trilho DIN** | 1 | Forma primitiva criada por código | Não | Filho do painel; recebe as peças encaixadas. |
+| **Disjuntor** | 4 | Formas primitivas criadas por código | Sim | Compartilham a mesma geometria base; detalhes simples também são primitivas. |
+| **Borne** | 2 | Formas primitivas criadas por código | Sim | Compartilham a mesma geometria base. |
+| **Barramento** | 1 | Forma primitiva criada por código | Sim | Começa na bandeja; o encaixe nos terminais ainda não está implementado. |
+| **LED da tarefa** | 1 | Esfera criada por código | Não | Muda de cor pela tecla `L`; ainda não valida a montagem. |
+| **Bancada** | 1 | Forma primitiva criada por código | Não | Apoio fixo, ocultado durante AR. |
+| **Bandeja** | 1 | Formas primitivas criadas por código | Não | Apoia o barramento e serve como destino do reparenting. |
+| **Cenografia fixa** | 1 grupo | Instâncias de formas primitivas criadas por código | Não | Moldura, segunda fila e canaletas; não são peças da tarefa. |
+| **Indicador de custo** | 1 | Texto desenhado em canvas durante a execução | Não | Painel técnico dentro da cena; não é textura de um componente. |
+
+O inventário contém 10 objetos do domínio (painel, trilho, quatro disjuntores, dois bornes, barramento e LED), além dos apoios, da cenografia e do indicador. Não há modelos ou imagens de terceiros no repositório nesta etapa.
 
 ### Seção 4. O espaço e as escalas
-* **Dimensões do ambiente:** A placa base mede $0,60\text{ m}$ (largura) $\times 0,40\text{ m}$ (altura) $\times 0,05\text{ m}$ (profundidade). O trilho metálico possui $0,50\text{ m}$ de comprimento.
-* **Dimensões dos objetos:** Cada disjuntor mede $0,018\text{ m}$ (largura) $\times 0,085\text{ m}$ (altura) $\times 0,065\text{ m}$ (profundidade).
-* **Local de apoio:** Presa verticalmente a um painel apoiado sobre uma mesa de trabalho.
-* **Duas escalas legítimas:** Sim. 
-  * *Escala Reduzida (AR):* 1:1 sobre a mesa de testes para visualização e manipulação via celular.
-  * *Escala Real 1:1 (VR):* Painel montado na altura dos olhos ($1,50\text{ m}$ do chão virtual) para interação imersiva no visor.
+* **Dimensões do ambiente:** O painel mede $0,60\text{ m} \times 0,40\text{ m} \times 0,05\text{ m}$ e o trilho mede $0,50\text{ m}$ de comprimento.
+* **Dimensões dos objetos:** Cada disjuntor mede $0,018\text{ m} \times 0,085\text{ m} \times 0,065\text{ m}$. Cada borne mede $0,012\text{ m} \times 0,060\text{ m} \times 0,045\text{ m}$.
+* **Local de apoio:** O painel começa apoiado verticalmente na bancada; a bandeja fica ao lado. No AR, a bancada virtual some e o painel é ancorado sobre uma superfície detectada.
+* **Duas escalas legítimas:** Sim, ambas usam escala 1:1. O AR não oferece ajuste de tamanho. O painel fica com a base a $0,90\text{ m}$ e o centro a $1,10\text{ m}$ do piso virtual.
 
 ---
 
@@ -44,30 +49,32 @@ A pessoa aproxima-se de uma bancada com um painel vertical contendo um trilho me
 
 | Ação | O que a pessoa faz | O que o sistema faz | Se não puder |
 | :--- | :--- | :--- | :--- |
-| **Apontar** | Mira o cursor/controle em um componente. | O componente exibe um contorno brilhante (outline amarelo). | Nada acontece (sem realce). |
-| **Apanhar** | Pressiona o gatilho/botão sobre a peça realçada. | A peça é desvinculada do trilho/mesa e passa a seguir a posição do ponteiro. | Emite som curto de erro (bloqueado); pisca contorno vermelho se tentar tirar o barramento antes da hora. |
-| **Ajustar / Deslizar** | Apanha uma peça que **já está** no trilho e move para os lados. | Restringe o movimento exclusivamente ao eixo longitudinal ($X$) do trilho. | Não permite destacar a peça perpendicularmente sem acionar o comando explícito de desencaixe. |
-| **Encaixar** | Solta a peça próxima ao trilho com tolerância válida. | A peça alinha-se ao trilho, emite som de clique metálico ("clack") e trava seu movimento nos eixos $Y$ e $Z$. | Recusa o encaixe, a peça sofre ação da gravidade e cai na bancada; exibe texto/ícone curto informando o motivo. |
+| **Apontar** | Passa o mouse ou aponta o controle para uma peça. | A peça recebe realce amarelo. | O cursor não muda; nenhum objeto é selecionado. |
+| **Apanhar** | Arrasta a peça com o mouse ou aperta o gatilho do controle. | A peça muda de pai para a mão virtual ou para o controle. | A peça permanece no lugar; o relatório da sonda indica se existe fonte de entrada. |
+| **Deslizar** | Arrasta uma peça que já está no trilho. | A posição muda apenas no eixo longitudinal do trilho e respeita as peças vizinhas. | O limite do trilho ou outra peça bloqueia o movimento. `Shift` e arraste desencaixa a peça no modo de tela. |
+| **Encaixar** | Solta um disjuntor ou borne perto do trilho, na orientação correta. | A peça vira filha do trilho e é alinhada ao ponto de encaixe. | O sistema informa o motivo e a peça cai até a bancada ou bandeja. O barramento ainda não encaixa. |
 
 ### Seção 6. A tarefa e sua validação
-* **Estado inicial:** Placa com trilho vazia. 4 disjuntores, 2 bornes e 1 barramento dispostos aleatoriamente sobre a bancada ao lado. LED indicador desligado (cor cinza escuro).
-* **Estado final:** 4 disjuntores e 2 bornes encaixados em sequência no trilho sem frestas excessivas; barramento encaixado cobrindo os terminais superiores dos 4 disjuntores; LED indicador aceso (cor verde brilhante).
+* **Estado inicial observado no Módulo 03:** Os quatro disjuntores e os dois bornes começam no trilho; o barramento começa na bandeja; o LED começa apagado. A cena é preparada assim para demonstrar os parentescos e o movimento.
+* **Estado final desejado para a tarefa:** Quatro disjuntores e dois bornes encaixados sem sobreposição; barramento cobrindo os terminais previstos; LED verde após validação.
 * **Ordem das etapas:** Semi-rígida. 
   1. Os disjuntores e bornes podem ser encaixados no trilho em qualquer ordem lateral.
   2. O barramento **só pode** ser encaixado após ao menos 2 disjuntores estarem alinhados lado a lado no trilho.
-* **Validação do sistema:** O sistema verifica se: (a) a lista de objetos colidindo com as âncoras do trilho contém todos os componentes necessários; (b) a distância lateral entre disjuntores é $< 0,002\text{ m}$; (c) o barramento intercepta os conectores válidos.
+* **Validação do sistema:** Ainda não implementada. No Módulo 03, a tecla `L` liga o LED manualmente; ela não confirma a tarefa. O encaixe do barramento e a verificação do estado final ficam para um módulo posterior.
 
 ### Seção 7. Regras de encaixe e tolerâncias
-* **Tolerância de Posição Linear:** A peça precisa ser solta a no máximo $0,03\text{ m}$ ($3\text{ cm}$) de distância do eixo central do trilho.
-* **Tolerância Angular (Graus):** A peça precisa estar orientada com desvio angular máximo de $\pm 10^\circ$ em relação ao plano perpendicular do trilho.
-* **Raciocínio e Teste de Tolerância:** Se a folga angular for maior que $15^\circ$, aceita disjuntores visivelmente tortos. Se for menor que $5^\circ$, exige precisão excessiva e frustra o usuário no controle 3D. O intervalo de $10^\circ$ permite aceitar a pose manual sem esforço e ainda assim recusar a pose incorreta.
+* **Tolerância de posição:** A distância entre a peça e o eixo central do trilho precisa ser de no máximo $3\text{ cm}$; a peça também precisa caber no comprimento disponível.
+* **Tolerância angular:** O desvio em relação à orientação do trilho precisa ser de no máximo $10^\circ$.
+* **Espaço entre peças:** O código recusa sobreposição e deixa ao menos $0,5\text{ mm}$ entre peças vizinhas.
+* **Raciocínio e teste:** $3\text{ cm}$ e $10^\circ$ são limites iniciais explícitos. O código testa distância e orientação; a equipe ainda precisa calibrá-los em aparelhos reais. A folga de $2\text{ mm}$ entre peças alinhadas é usada na disposição inicial.
 
 ### Seção 8. Retorno ao usuário
-* **Objeto mirado:** Ganha um contorno (*outline*) amarelo sutil.
-* **Objeto apanhado:** O contorno muda para azul e a peça emite uma leve sombra de projeção sobre o painel.
-* **Encaixe aceito:** Som sintético de clique metálico mecânico, vibração leve no controle (*haptics*) e a peça trava instantaneamente no trilho com piscada rápida verde.
-* **Encaixe recusado:** Som grave de recusa ("buzz"), a peça pisca em vermelho e um ícone flutuante curto indica a causa: `"Pose angular incorreta"` ou `"Encaixe o disjuntor antes do barramento"`.
-* **Tarefa concluída:** Emissão de som de energização elétrica (*hum* contínuo suave), o LED do painel acende em verde intenso e partículas brilhantes e discretas surgem ao redor do painel.
+* **Objeto mirado:** O material recebe um realce amarelo.
+* **Objeto apanhado:** O material recebe um realce azul; a mão virtual fecha.
+* **Encaixe aceito:** A peça encaixa e uma mensagem informa `Encaixe aceito`.
+* **Encaixe recusado:** A mensagem informa o motivo; a peça volta à cena e cai até um apoio.
+* **Tarefa concluída:** Ainda não há validação automática. `L` alterna a cor do LED para demonstração.
+* **O que falta:** Não há sons, vibração, contorno dedicado, partículas ou indicador de conclusão automática nesta etapa.
 
 ---
 
@@ -75,31 +82,36 @@ A pessoa aproxima-se de uma bancada com um painel vertical contendo um trilho me
 
 ### Seção 9. Os três regimes
 
-| Aspecto | Na tela (Desktop) | No visor (VR) | Pela câmera (AR) |
+| Aspecto | Na tela (janela) | No visor (VR) | Pela câmera (AR) |
 | :--- | :--- | :--- | :--- |
-| **Como se olha** | Janela 3D via mouse/teclado (órbita de câmera com botão direito). | Visão estereoscópica 6DoF imersiva acoplada à cabeça. | Tela do smartphone sobrepondo o modelo ao mundo real. |
-| **Como se aponta e age** | Raycast a partir do ponteiro do mouse + clique para segurar. | Apontamento via raio do controle de movimento 3D + gatilho (*grab*). | Toque direto na tela sensível (*touch*) apontando o raio da câmera. |
-| **Escala da cena** | Reduzida na janela do monitor. | Escala real 1:1 (painel na altura do peito). | Escala reduzida ajustável sobre a mesa física. |
-| **O que a cena faz de diferente** | Mostra linhas de guia de alinhamento 2D projetadas na tela. | Permite usar as duas mãos para segurar a peça com uma e ajustar o trilho com a outra. | Ancura o painel na mesa física e projeta a sombra do disjuntor na superfície real. |
-| **O que NÃO existe neste regime** | Não há noção de profundidade real nem rastreamento de cabeça. | Não há cursores 2D de tela nem menus fixos sobrepostos no campo visual. | Não há locomoção virtual (o usuário caminha fisicamente ao redor da mesa). |
+| **Espaço de referência** | Câmera orbital em torno da origem virtual. | Espaço XR local do visor, com referência ao piso quando concedida. | Espaço local da sessão AR. |
+| **O que é rastreado** | Mouse e teclado; sem rastreamento da cabeça. | Pose do visor e fontes de entrada que a sessão declarar. | Pose do aparelho e superfícies que o hit-test encontrar. |
+| **Como a cena é registrada** | Em coordenadas fixas da janela; a câmera orbita o painel. | O ambiente virtual ocupa a visão do visor. | O primeiro toque coloca a raiz do painel no ponto encontrado na mesa real. |
+| **Como se age** | Arraste com mouse; o clique em área vazia orbita a câmera. | Raio e gatilho de controle; a peça segue o controle e volta à bandeja ao soltar. | O primeiro toque ancora; os toques seguintes usam a fonte de entrada da sessão. |
+| **Escala** | 1:1 no mundo virtual. | 1:1; painel entre $0,90$ e $1,30\text{ m}$ do piso virtual. | 1:1 sobre a superfície; sem ajuste de tamanho. |
+| **O que não existe** | Rastreamento espacial real. | Cursor de mouse e enquadramento orbital. | Fundo virtual opaco e detecção de colisão entre a cena e objetos reais. |
+
+Na tela, o mundo de quem observa não muda. VR substitui o campo de visão pelo ambiente virtual. AR mantém a imagem da câmera e coloca o painel sobre uma superfície detectada. As sessões são opcionais; somente o modo de tela foi observado até agora.
 
 ### Seção 10. Orçamento e desempenho
-* **Contagem de objetos:** 10 objetos tridimensionais no total (1 placa, 1 trilho, 4 disjuntores, 2 bornes, 1 barramento, 1 LED).
+* **Contagem do domínio:** 10 objetos (1 painel, 1 trilho, 4 disjuntores, 2 bornes, 1 barramento e 1 LED). A cena ainda contém bancada, bandeja, cenografia fixa, mão ou controles e o indicador de custo.
 * **Meta de fluidez:** 
   * *Desktop:* 60 FPS estáveis.
   * *AR (Celular):* 30 FPS estáveis.
   * *VR (Visor):* 72 FPS mínimos para evitar enjoo (*motion sickness*).
-* **Repetição e instâncias:** Os 4 disjuntores compartilham a mesma malha tridimensional (`Disjuntor_Base.gltf`) e a mesma textura, alterando apenas a instância e o material do rótulo.
-* **Ordem de degradação (se a taxa de FPS cair):**
-  1. Desativar sombras em tempo real do cenário e manter apenas a sombra de contato do disjuntor com o trilho.
-  2. Reduzir a resolução das texturas dos componentes importados de $2048\times2048$ para $1024\times1024$.
-  3. Remover a iluminação dinâmica ambiente, passando a usar iluminação simplificada (*Unlit/Baked*).
+* **Repetição e geometria:** Os quatro disjuntores compartilham a mesma geometria `BoxGeometry`; os dois bornes também. Não há modelos importados nem texturas nos componentes. As peças usam cores simples; a cenografia repete primitivas com `InstancedMesh`. O canvas do indicador de custo é gerado durante a execução.
+* **Ordem de degradação se a taxa cair:**
+  1. Reduzir primeiro os detalhes da cenografia fixa.
+  2. Diminuir a resolução de renderização do monitor.
+  3. Reduzir ou ocultar luzes auxiliares.
+
+Essa ordem está declarada, mas a degradação ainda não é automática.
 
 ### Seção 11. Erros, limites e degradação
-* **Aparelho não suporta WebXR/Imersivo:** O sistema exibe um aviso modal `"Modo Imersivo indisponível neste dispositivo"` e força a execução no regime de tela (Desktop/Touch).
-* **Permissão de câmera negada (AR):** Exibe a mensagem `"Acesso à câmera necessário para Ancoragem AR"`. Oferece um botão para tentar permitir novamente ou alternar para o modo 3D orbital em tela.
-* **Perda de rastreamento (Câmera apontada para parede lisa):** O objeto ancorado no mundo congela em sua última pose válida no espaço, a opacidade do painel virtual é reduzida a 50% e um aviso visual flutuante diz `"Procurando superfície..."`. A peça não desaparece abruptamente.
-* **Pessoa sai do espaço útil / alça além do alcance:** A peça apanhada é automaticamente solta e retorna à sua posição original na bancada se a distância entre a mão virtual e o objeto ultrapassar $1,2\text{ m}$.
+* **Aparelho não suporta uma sessão:** A sonda não cria o botão daquele regime; o modo de tela continua disponível e o relatório mostra `nao-suportado` ou `ausente`.
+* **Permissão de AR negada:** O botão registra a falha no relatório. A pessoa pode tentar novamente ou continuar no modo de tela.
+* **Perda de rastreamento:** Se o hit-test deixa de encontrar uma superfície, o retículo some. A cena permanece na última âncora; ainda não há aviso de busca nem redução de opacidade.
+* **Pessoa sai do espaço útil:** Não há limite de alcance nem retorno automático implementado nesta etapa. A peça pode ser solta pelo controle ou pelo mouse.
 
 ---
 
@@ -109,20 +121,29 @@ A pessoa aproxima-se de uma bancada com um painel vertical contendo um trilho me
 
 | Arquivo | Origem | Licença | Endereço / Fonte |
 | :--- | :--- | :--- | :--- |
-| `disjuntor_din.gltf` | Sketchfab | Creative Commons Attribution (CC BY 4.0) | `https://sketchfab.com/3d-models/miniature-circuit-breaker` |
-| `borne_terminal.gltf` | Poly Pizza | CC0 (Domínio Público) | `https://poly.pizza/m/borne_block` |
-| `barramento_comb.gltf` | Modelado no Blender | Autoria Própria (Grupo) | Criado internamente no projeto. |
-| `click_snap.wav` | Freesound | CC0 (Domínio Público) | `https://freesound.org/people/sample/sounds/click` |
-| `electric_hum.wav` | Freesound | CC0 (Domínio Público) | `https://freesound.org/people/sample/sounds/hum` |
+| `src/scene.ts` | Formas primitivas e cores criadas pelo Grupo 9 | Autoria do grupo; sem ativo de terceiro | Código do repositório |
+| `src/custo.ts` | Texto do indicador desenhado em canvas durante a execução | Autoria do grupo; sem arquivo externo | Código do repositório |
+| Geometrias e controles Three.js | Biblioteca Three.js | MIT | `https://github.com/mrdoob/three.js` |
+
+Nenhum arquivo `.gltf`, `.glb`, textura ou áudio externo está incluído ou carregado no Módulo 03. A equipe escolherá e registrará ativos externos antes de usá-los em um módulo posterior.
 
 ### Seção 13. Plano de construção por blocos
-* **Bloco 1 (Cena estática e Raycast):** Placa, trilho e disjuntores renderizados na tela; sistema de seleção por Raycast (apontar e destacar) funcionando no regime Desktop.
-* **Bloco 2 (Lógica de Encaixe e Regras):** Implementação da restrição de 1 grau de liberdade no trilho, verificação de tolerância angular/posicional e sistema de retorno visual e sonoro de recusa/sucesso.
-* **Bloco 3 (Multi-regime VR/AR):** Suporte a controles WebXR 6DoF (VR) e ancoragem do painel em superfícies planas por detecção de plano via câmera de celular (AR).
-* **Bloco 4 (Polimento e Degradação):** Validação da montagem do barramento, indicador de energização (LED), tratamento de erros de rastreamento e otimizações de orçamento.
+* **Módulo 01 — decisão e especificação:** Cena, tarefa, inventário, medidas, regras e regimes registrados neste documento.
+* **Módulo 02 — sonda:** Consulta dos modos de sessão, recursos opcionais, entradas e posição rastreada; relatório mostrado no próprio aparelho.
+* **Módulo 03 — estrutura:** Formas primitivas em escala real, hierarquia de objetos, reparenting, atualização por tempo e indicador de custo. A troca de pai e os casos de fronteira podem ser conferidos no modo de tela.
+* **Módulo posterior — montagem completa:** Validação final, encaixe do barramento, retorno sonoro e háptico, recuperação de rastreamento e otimização após medições.
 
 ### Seção 14. Riscos e decisões em aberto
 * **Riscos mapeados:**
-  * *Instabilidade do snap no trilho:* O objeto tremer quando preso ao trilho e acompanhando a mão. *Mitigação:* Travar matematicamente as coordenadas nos eixos $Y$ e $Z$ assim que o estado mudar para `preso_ao_trilho`.
-  * *Perda de desempenho em celulares:* Desempenho instável no modo AR. *Mitigação:* Testes contínuos no Bloco 3 e ativação imediata da ordem de degradação.
-* **Decisões em aberto:** O valor exato da tolerância angular ($10^\circ$) será calibrado após a realização do primeiro teste prático com os controles do visor.
+  * *Peça oscilar no trilho:* O código fixa as coordenadas transversais ao encaixar; a equipe ainda deve conferir o arraste em tela e em visor.
+  * *Taxa abaixo do alvo:* No PC Windows usado na revisão foram observados 40 FPS, abaixo do alvo de 60, embora o custo médio de CPU tenha ficado em 2,20 ms. A medição não separa o tempo de GPU. Celular e visor ainda não têm medições.
+  * *Perda de rastreamento em AR:* A âncora permanece na última posição, mas não há aviso para a pessoa.
+* **Decisões alteradas desde o Módulo 01:**
+
+  | Decisão anterior | Decisão atual | Motivo e efeito |
+  | :--- | :--- | :--- |
+  | Usar modelos externos para disjuntores e bornes. | No Módulo 03, usar formas primitivas criadas por código, sem texturas ou materiais trabalhados. | O objetivo deste módulo é conferir a árvore e as transformações; modelos externos esconderiam essa estrutura e antecipariam o módulo de ativos. |
+  | Colocar o painel com a base a $1,50\text{ m}$ e permitir escala de AR ajustável. | Usar escala 1:1 nos três regimes e colocar a base a $0,90\text{ m}$. O AR ancora a raiz sem fator de escala. | A bancada tem topo a $0,90\text{ m}$; a altura atual alinha o painel ao apoio sem transformação extra. |
+  | Iniciar com as peças espalhadas na bancada. | Iniciar os disjuntores e bornes no trilho; manter o barramento na bandeja. | Assim o primeiro estado mostra parentescos reais e a troca de pai. A tarefa completa continua descrita, mas sua validação fica para um módulo posterior. |
+* **Decisões em aberto:** Confirmar as tolerâncias de $3\text{ cm}$ e $10^\circ$ com usuários; escolher e registrar ativos com licença se o próximo módulo exigir modelos; verificar VR e AR em aparelhos reais e investigar a taxa de 40 FPS observada em tela.
+* **Uso de inteligência artificial:** Uma ferramenta de IA foi usada para revisar inconsistências entre o código, a especificação e o roteiro, e para apoiar a revisão textual. O Grupo 9 deve conferir as mudanças, explicar cada decisão e registrar as medições feitas nos próprios aparelhos.
