@@ -4,7 +4,7 @@ Oi! Este é o projeto do Grupo 9 para o Módulo 03. A cena representa um quadro 
 
 **Repositório:** [github.com/CaiqueAlex/ProjetoWebXR](https://github.com/CaiqueAlex/ProjetoWebXR)
 
-**Entrega:** `modulo-03` · [apresentação do grupo](grupo09_modulo03.pptx)
+**Entrega:** `modulo-03`
 
 ## Antes de começar
 
@@ -16,7 +16,7 @@ Você vai precisar de:
 
 Para este projeto, a demonstração em modo de tela é o caminho mais simples e não exige visor. VR e AR dependem de um navegador e de um aparelho compatíveis.
 
-Se quiser conferir se o Node e o npm estão instalados, abra um terminal e rode:
+Se quiser conferir se o Node e o npm estão instalados é só abrir um terminal e rodar
 
 ```bash
 node --version
@@ -123,7 +123,6 @@ O build também executa a verificação de tipos. No estado atual, os dois coman
 - `docs/documentacao.md` explica a implementação e como conferir cada etapa.
 - `docs/aparelhos.md` lista os aparelhos e regimes que foram observados.
 - `docs/medicoes.md` guarda os números medidos e os tetos definidos.
-- `grupo09_modulo03.pptx` é a apresentação da entrega.
 
 ## O que já foi conferido e o que falta
 
